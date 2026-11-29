@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para Carlota</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6efe6;
+    --ink:#3a2a22;
+    --muted:#8a7364;
+    --env:#e7c7a5;
+    --env-dark:#d9b48d;
+    --env-front:#efd4b6;
+    --paper:#fffdf8;
+    --seal:#b5523b;
+    --w:min(86vw, 440px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(circle at 20% 15%, #fbf6ef 0, transparent 45%),
+      radial-gradient(circle at 85% 85%, #f1e4d4 0, transparent 50%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:"Fraunces", Georgia, serif;
+    min-height:100svh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  .stage{
+    display:flex;flex-direction:column;align-items:center;gap:2.2rem;
+    padding:2rem 1rem;
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .stage.leaving{opacity:0;transform:translateY(-30px) scale(.96)}
+
+  .envelope{
+    position:relative;
+    width:var(--w);
+    aspect-ratio:3/2;
+    margin-top:calc(var(--w) * .35);
+    background:var(--env);
+    border-radius:6px;
+    border:none;
+    cursor:pointer;
+    perspective:1200px;
+    box-shadow:0 18px 40px -18px rgba(90,55,30,.45);
+    animation:float 4s ease-in-out infinite;
+    font:inherit;color:inherit;
+  }
+  .envelope:focus-visible{outline:3px solid var(--seal);outline-offset:8px}
+  .envelope.open{animation:none;cursor:default}
+
+  .letter{
+    position:absolute;
+    left:6%;right:6%;top:6%;height:88%;
+    background:var(--paper);
+    border-radius:4px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+    z-index:2;
+    transition:transform 1s cubic-bezier(.2,.8,.2,1) .55s;
+  }
+  .envelope.open .letter{transform:translateY(-58%)}
+
+  .front{
+    position:absolute;inset:0;
+    background:var(--env-front);
+    border-radius:6px;
+    clip-path:polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+    z-index:3;
+    display:flex;align-items:flex-end;justify-content:center;
+    padding-bottom:9%;
+  }
+  .front .to{
+    font-family:"Caveat", cursive;
+    font-size:clamp(1.9rem, 8vw, 2.8rem);
+    font-weight:700;
+  }
+  .front::after{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(to top right, transparent 49.6%, rgba(0,0,0,.05) 50%, transparent 50.6%),
+      linear-gradient(to top left,  transparent 49.6%, rgba(0,0,0,.05) 50%, transparent 50.6%);
+    pointer-events:none;
+  }
+
+  .flap{
+    position:absolute;left:0;right:0;top:0;height:62%;
+    background:var(--env-dark);
+    clip-path:polygon(0 0, 100% 0, 50% 100%);
+    transform-origin:top center;
+    z-index:4;
+    transition:transform .7s ease, z-index 0s linear .35s;
+  }
+  .envelope.open .flap{transform:rotateX(180deg);z-index:1}
+
+  .seal{
+    position:absolute;left:50%;top:62%;
+    width:clamp(44px, 12vw, 58px);aspect-ratio:1;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 35% 30%, #cf6b52, var(--seal) 60%, #8f3c2a);
+    border-radius:50%;
+    z-index:5;
+    display:flex;align-items:center;justify-content:center;
+    color:#fbe3d9;font-size:clamp(1.1rem, 4vw, 1.4rem);
+    box-shadow:0 3px 6px rgba(0,0,0,.25), inset 0 0 0 3px rgba(255,255,255,.12);
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .envelope.open .seal{opacity:0;transform:translate(-50%,-50%) scale(.6)}
+
+  .hint{
+    font-size:.95rem;color:var(--muted);letter-spacing:.02em;
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  .hint .pc{display:none}
+  @media (hover:hover) and (pointer:fine){
+    .hint .mobile{display:none}
+    .hint .pc{display:inline}
+    .envelope:not(.open):hover{transform:translateY(-4px) rotate(-1deg)}
+  }
+
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+
+  .reveal{
+    display:none;
+    width:100%;
+    max-width:900px;
+    padding:clamp(1.5rem, 5vw, 3rem) clamp(1rem, 4vw, 2rem) 4rem;
+    text-align:center;
+    opacity:0;transform:translateY(20px);
+    transition:opacity .8s ease, transform .8s ease;
+  }
+  .reveal.show{opacity:1;transform:none}
+  .reveal h1{
+    font-family:"Caveat", cursive;
+    font-weight:700;
+    font-size:clamp(2.4rem, 9vw, 4.2rem);
+    line-height:1;
+    margin-bottom:clamp(1.2rem, 4vw, 2rem);
+  }
+
+  .video{
+    position:relative;
+    width:100%;
+    aspect-ratio:16/9;
+    background:#2b211b;
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 20px 50px -20px rgba(60,35,20,.55);
+  }
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+  .extra{
+    margin-top:clamp(3rem, 9vw, 4.5rem);
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .extra h2{
+    font-family:"Caveat", cursive;
+    font-weight:700;
+    font-size:clamp(1.9rem, 6.5vw, 2.6rem);
+    line-height:1;
+    margin-bottom:2rem;
+  }
+
+  .wheel{
+    --size:min(84vw, 380px);
+    position:relative;
+    width:var(--size);
+    aspect-ratio:1;
+  }
+  .face{
+    position:absolute;inset:0;
+    filter:grayscale(.85) opacity(.7);
+    transition:filter .9s ease;
+  }
+  .wheel.unlocked .face{filter:none}
+
+  .disc{
+    position:absolute;inset:0;
+    border-radius:50%;
+    border:10px solid var(--ink);
+    box-shadow:0 22px 45px -20px rgba(60,35,20,.6), inset 0 0 0 3px rgba(255,255,255,.18);
+    transition:transform 5.5s cubic-bezier(.12,.72,.12,1);
+  }
+  .slice{
+    position:absolute;left:50%;top:50%;
+    width:34%;
+    transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(var(--size) * -.32));
+    color:#fff;
+    font-weight:600;
+    font-size:clamp(.68rem, 3vw, .88rem);
+    line-height:1.15;
+    text-shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+  .slice span{display:block;font-size:1.7em;margin-bottom:.15em}
+  .slice{transition:filter .9s ease, opacity .9s ease}
+  .wheel:not(.unlocked) .slice{filter:blur(7px);opacity:.5}
+
+  .lights{position:absolute;inset:0;pointer-events:none}
+  .lights i{
+    position:absolute;left:50%;top:50%;
+    width:7px;height:7px;margin:-3.5px 0 0 -3.5px;
+    border-radius:50%;
+    background:#f7dcb0;
+    box-shadow:0 0 6px rgba(255,214,150,.9);
+    transform:rotate(var(--a)) translateY(calc(var(--size) / -2 + 5px));
+  }
+  .wheel.spinning .lights i:nth-child(odd){animation:blink .5s steps(1) infinite}
+  .wheel.spinning .lights i:nth-child(even){animation:blink .5s steps(1) .25s infinite}
+  @keyframes blink{50%{opacity:.2}}
+
+  .pointer{
+    position:absolute;left:50%;top:-22px;
+    width:38px;
+    transform:translateX(-50%);
+    z-index:3;
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));
+  }
+
+  .hub{
+    position:absolute;left:50%;top:50%;
+    width:37%;aspect-ratio:1;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    border:5px solid var(--ink);
+    background:radial-gradient(circle at 35% 30%, #fffdf8, #f1e2cf);
+    box-shadow:0 6px 14px rgba(0,0,0,.25);
+    z-index:2;
+    padding:0 9%;
+    font:600 clamp(.72rem, 3.1vw, .92rem)/1.2 "Fraunces", Georgia, serif;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .hub:disabled{cursor:default}
+  .wheel:not(.unlocked) .hub{color:transparent}
+  .hub:focus-visible{outline:3px solid var(--seal);outline-offset:4px}
+  .wheel.ready .hub{animation:beat 1.6s ease-in-out infinite}
+  @keyframes beat{50%{transform:translate(-50%,-50%) scale(1.07)}}
+
+  .lock{
+    position:absolute;inset:0;
+    z-index:4;
+    border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;
+    background:rgba(246,239,230,.35);
+    transition:opacity .8s ease;
+  }
+  .lock svg{width:62px;color:var(--ink);overflow:visible;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+  .lock .shackle{transition:transform .5s cubic-bezier(.3,1.6,.6,1)}
+  .wheel.unlocking .shackle{transform:translateY(-10px)}
+  .lock p{
+    background:var(--ink);color:#fbf3ea;
+    padding:.55rem 1.1rem;border-radius:999px;
+    font-size:clamp(.8rem, 3.2vw, .92rem);
+    max-width:80%;
+  }
+  .wheel.unlocked .lock{opacity:0;pointer-events:none}
+
+  .coupon{
+    --c:var(--seal);
+    position:relative;
+    width:min(100%, 460px);
+    margin-top:2.6rem;
+    background:var(--paper);
+    border-radius:18px;
+    text-align:left;
+    box-shadow:0 24px 50px -24px rgba(60,35,20,.55);
+    transform-origin:top center;
+  }
+  .coupon.unfold{animation:unfold 1s cubic-bezier(.2,.8,.2,1) both}
+  .coupon.swap{animation:swap .45s ease both}
+  @keyframes unfold{
+    from{opacity:0;transform:perspective(900px) rotateX(-85deg)}
+    to{opacity:1;transform:none}
+  }
+  @keyframes swap{from{opacity:0;transform:translateY(10px)}}
+
+  #couponSlot{width:100%;display:flex;flex-direction:column;align-items:center}
+  .chips{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem;
+    margin-top:2.6rem;max-width:520px;
+  }
+  .chips p{
+    width:100%;
+    font-family:"Caveat", cursive;font-weight:700;
+    font-size:clamp(1.5rem, 5.5vw, 1.9rem);line-height:1.1;
+    margin-bottom:.4rem;
+  }
+  .chip{
+    border:2px solid var(--c);
+    background:transparent;color:var(--ink);
+    border-radius:999px;
+    padding:.5rem .95rem;
+    font:500 .88rem/1 "Fraunces", Georgia, serif;
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease;
+  }
+  .chip.active{background:var(--c);color:#fff}
+  .chips + .coupon{margin-top:1.6rem}
+  .progress{margin-top:1.4rem;color:var(--muted);font-size:.95rem;max-width:460px}
+  .pick{
+    margin-top:1.8rem;
+    padding:1rem 1.9rem;
+    border:none;border-radius:999px;
+    background:var(--ink);color:#fbf3ea;
+    font:600 1rem/1.2 "Fraunces", Georgia, serif;
+    cursor:pointer;
+    box-shadow:0 10px 24px -10px rgba(58,42,34,.7);
+    transition:background .2s ease, transform .2s ease;
+  }
+  .pick:hover{transform:translateY(-2px)}
+  .pick.confirm{background:var(--seal)}
+  .final-note{
+    margin-top:1.4rem;
+    font-family:"Caveat", cursive;font-weight:700;
+    font-size:clamp(1.4rem, 5vw, 1.7rem);
+  }
+  .coupon-head{
+    display:flex;justify-content:space-between;align-items:center;
+    background:var(--c);color:#fff;
+    border-radius:18px 18px 0 0;
+    padding:1rem 1.4rem;
+  }
+  .coupon-head small{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase}
+  .coupon-head span{font-size:1.9rem;line-height:1}
+  .coupon-body{padding:1.3rem 1.4rem 1.2rem}
+  .coupon h3{
+    font-family:"Caveat", cursive;
+    font-weight:700;
+    font-size:clamp(1.8rem, 6.5vw, 2.25rem);
+    line-height:1.05;
+    margin-bottom:.8rem;
+  }
+  .coupon-body p{font-size:1rem;line-height:1.55}
+  .cut{position:relative;margin:0 1.4rem;border-top:2px dashed #e5d5c3}
+  .cut::before,.cut::after{
+    content:"";position:absolute;top:-12px;
+    width:22px;height:22px;border-radius:50%;
+    background:var(--bg);
+  }
+  .cut::before{left:calc(-1.4rem - 11px)}
+  .cut::after{right:calc(-1.4rem - 11px)}
+  .coupon-foot{padding:1rem 1.4rem 1.3rem;font-size:.84rem;color:var(--muted);line-height:1.45}
+  .coupon-foot em{display:block;margin-bottom:.9rem}
+  .coupon-foot div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem 1rem;color:var(--ink)}
+
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:10}
+  .confetti i{
+    position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+  @media (prefers-reduced-motion:reduce){
+    .envelope,.hint,.wheel.ready .hub,.coupon.unfold,.coupon.swap{animation:none!important}
+  }
+</style>
+</head>
+<body>
+
+<main class="stage" id="stage">
+  <button class="envelope" id="envelope" aria-label="Abrir el sobre">
+    <div class="letter"></div>
+    <div class="front"><span class="to">Carlota</span></div>
+    <div class="flap"></div>
+    <div class="seal" aria-hidden="true">♥</div>
+  </button>
+  <p class="hint"><span class="mobile">Toca el sobre para abrirlo</span><span class="pc">Haz clic en el sobre para abrirlo</span></p>
+</main>
+
+<section class="reveal" id="reveal">
+  <h1>¡Feliz cumpleaños!</h1>
+  <div class="video" id="video"></div>
+
+  <div class="extra">
+    <h2>Todavía queda una sorpresa</h2>
+    <div class="wheel" id="wheel">
+      <div class="face">
+        <div class="disc" id="disc"></div>
+        <div class="lights" id="lights"></div>
+        <svg class="pointer" viewBox="0 0 34 46" aria-hidden="true">
+          <path d="M17 46 L2 17 A15 15 0 0 1 32 17 Z" fill="#b5523b"/>
+          <circle cx="17" cy="16" r="5.5" fill="#fbe3d9"/>
+        </svg>
+        <button class="hub" id="hub" disabled>Pulsa para conseguir tu cupón</button>
+      </div>
+      <div class="lock">
+        <svg viewBox="0 0 48 56" aria-hidden="true">
+          <path class="shackle" d="M13 26V17a11 11 0 0 1 22 0v9" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          <rect x="5" y="25" width="38" height="30" rx="7" fill="currentColor"/>
+          <circle cx="24" cy="37" r="4" fill="#f6efe6"/>
+          <rect x="22.5" y="38" width="3" height="8" rx="1.5" fill="#f6efe6"/>
+        </svg>
+        <p>Se desbloquea al terminar el vídeo</p>
+      </div>
+    </div>
+    <div id="couponSlot"></div>
+  </div>
+</section>
+
+<script>
+  const VIDEO_ID = "TP_SDNKLtMM";
+  const MIN_WAIT = 30000;
+  const CHOSEN_KEY = "cupon-carlota";
+  const SEEN_KEY = "cupones-vistos";
+  const WATCHED_KEY = "video-visto";
+
+  const PRIZES = [
+    {
+      icon: "🍽️", label: "Cena del chef Jorge", color: "#b5523b",
+      title: "Vale por una cena gourmet del chef Jorge",
+      text: "Un menú degustación de alta cocina casera, preparado en exclusiva para ti y emplatado con bastante más ceremonia de la necesaria.",
+      fine: "Estrellas Michelin en trámite. El chef se reserva el derecho a llamar «reducción» a cualquier salsa."
+    },
+    {
+      icon: "♨️", label: "Spa o termas", color: "#6f9474",
+      title: "Vale por una escapada a un spa o unas termas",
+      text: "Agua caliente, burbujas y cero prisas. Relajarse no es negociable.",
+      fine: "Prohibido mirar el móvil entre chorro y chorro."
+    },
+    {
+      icon: "🎶", label: "Dueto con Jorge", color: "#c47640",
+      title: "Vale por un dueto con Jorge, canción a tu elección",
+      text: "Tú eliges la canción y Jorge se compromete a ensayarla como si fuera a tocarla en un auditorio. El escenario y el público los pones tú.",
+      fine: "La organización no se hace responsable de las notas altas."
+    },
+    {
+      icon: "🏔️", label: "Tour por Biescas", color: "#5d6d8a",
+      title: "Vale por un tour guiado por Biescas",
+      text: "Un paseo por los rincones de Biescas de la mano de un experto de la zona, con historia, curiosidades y alguna leyenda de dudosa veracidad.",
+      fine: "Título de «experto de la zona» expedido por el propio experto. Se aceptan propinas en forma de bizum así como otros medios de pago."
+    }
+  ];
+
+  const $ = id => document.getElementById(id);
+  const env = $('envelope'), stage = $('stage'), reveal = $('reveal'), video = $('video');
+  const wheel = $('wheel'), disc = $('disc'), hub = $('hub'), slot = $('couponSlot');
+
+  const storage = {
+    get(key){ try { return localStorage.getItem(key); } catch { return null; } },
+    set(key, value){ try { localStorage.setItem(key, value); } catch {} }
+  };
+
+  const readJSON = key => {
+    try { return JSON.parse(storage.get(key)); } catch { return null; }
+  };
+  const today = () => new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  const step = 360 / PRIZES.length;
+
+  let seen = [];
+  let current = null;
+  let chosen = readJSON(CHOSEN_KEY);
+  let angle = 0;
+  let spinning = false;
+  let confirming = false;
+  let unlocked = false;
+
+  function buildWheel(){
+    const stops = PRIZES.map((p, i) => `${p.color} ${i * step}deg ${(i + 1) * step}deg`).join(', ');
+    disc.style.background =
+      `repeating-conic-gradient(from ${-step / 2}deg, rgba(255,250,240,.85) 0 .7deg, transparent .7deg ${step}deg),` +
+      `conic-gradient(from ${-step / 2}deg, ${stops})`;
+
+    disc.innerHTML = PRIZES.map((p, i) =>
+      `<div class="slice" style="--a:${i * step}deg"><span>${p.icon}</span>${p.label}</div>`
+    ).join('');
+
+    $('lights').innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="--a:${i * 22.5}deg"></i>`).join('');
+  }
+
+  function setAngle(value, seconds){
+    disc.style.transition = seconds ? `transform ${seconds}s cubic-bezier(.12,.72,.12,1)` : 'none';
+    disc.style.transform = `rotate(${value}deg)`;
+    angle = value;
+  }
+
+  function angleFor(index, turns, wobble){
+    const offset = wobble ? (Math.random() - .5) * step * .7 : 0;
+    const target = ((360 - index * step + offset) % 360 + 360) % 360;
+    let next = Math.floor(angle / 360) * 360 + target;
+    while (next < angle + turns * 360) next += 360;
+    return next;
+  }
+
+  function updateHub(){
+    const allSeen = seen.length === PRIZES.length;
+    if (chosen) hub.textContent = '¡Cupón conseguido!';
+    else if (allSeen) hub.textContent = '¡Elige tu cupón!';
+    else hub.textContent = seen.length ? 'Girar otra vez' : 'Pulsa para conseguir tu cupón';
+    hub.disabled = !unlocked || spinning || !!chosen || allSeen;
+    wheel.classList.toggle('ready', !hub.disabled);
+  }
+
+  function couponHTML(index, animation){
+    const p = PRIZES[index];
+    return `
+      <article class="coupon ${animation}" style="--c:${p.color}">
+        <div class="coupon-head"><small>${chosen ? 'Cupón elegido ✓' : 'Cupón regalo'}</small><span>${p.icon}</span></div>
+        <div class="coupon-body">
+          <h3>${p.title}</h3>
+          <p>${p.text}</p>
+        </div>
+        <div class="cut"></div>
+        <div class="coupon-foot">
+          <em>Letra pequeña: ${p.fine}</em>
+          <div><span>Expedido el ${chosen ? chosen.date : today()}</span><span>Caduca: nunca</span></div>
+        </div>
+      </article>`;
+  }
+
+  function render(animation = ''){
+    confirming = false;
+    if (current === null) { slot.innerHTML = ''; return; }
+
+    const left = PRIZES.length - seen.length;
+    let html = '';
+
+    if (!chosen && left === 0) {
+      html += `<div class="chips"><p>Ya los has descubierto todos. ¿Con cuál te quedas?</p>` +
+        PRIZES.map((p, i) =>
+          `<button class="chip${i === current ? ' active' : ''}" data-index="${i}" style="--c:${p.color}">${p.icon} ${p.label}</button>`
+        ).join('') + `</div>`;
+    }
+
+    html += couponHTML(current, animation);
+
+    if (chosen) html += `<p class="final-note">Este es tu cupón. ¡A disfrutarlo!</p>`;
+    else if (left === 0) html += `<button class="pick" id="pick">Me quedo con este cupón</button>`;
+    else html += `<p class="progress">Llevas ${seen.length} de ${PRIZES.length} cupones descubiertos. Gira otra vez para ver ${left === 1 ? 'el último' : 'otro'}.</p>`;
+
+    slot.innerHTML = html;
+  }
+
+  function scrollToCoupon(){
+    setTimeout(() => {
+      const card = slot.querySelector('.coupon');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 300);
+  }
+
+  function unlock(instant){
+    if (unlocked) return;
+    unlocked = true;
+    storage.set(WATCHED_KEY, '1');
+
+    const finish = () => {
+      wheel.classList.add('unlocked');
+      updateHub();
+    };
+    if (instant) return finish();
+
+    wheel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => wheel.classList.add('unlocking'), 600);
+    setTimeout(finish, 1300);
+  }
+
+  function spin(){
+    if (!unlocked || spinning || chosen) return;
+    const pending = PRIZES.map((_, i) => i).filter(i => !seen.includes(i));
+    if (!pending.length) return;
+
+    const index = pending[Math.floor(Math.random() * pending.length)];
+    const first = seen.length === 0;
+    seen.push(index);
+    current = index;
+    spinning = true;
+
+    setAngle(angleFor(index, 5, true), 5.5);
+    storage.set(SEEN_KEY, JSON.stringify({ seen, angle: angle % 360 }));
+
+    updateHub();
+    wheel.classList.add('spinning');
+    slot.innerHTML = '';
+
+    setTimeout(() => {
+      spinning = false;
+      wheel.classList.remove('spinning');
+      updateHub();
+      render('unfold');
+      scrollToCoupon();
+      if (first) confetti();
+    }, 5800);
+  }
+
+  function choose(){
+    chosen = { index: current, angle: angle % 360, date: today() };
+    storage.set(CHOSEN_KEY, JSON.stringify(chosen));
+    updateHub();
+    render('unfold');
+    scrollToCoupon();
+    confetti();
+  }
+
+  slot.addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (chip) {
+      current = Number(chip.dataset.index);
+      setAngle(angleFor(current, 0, false), 1.2);
+      storage.set(SEEN_KEY, JSON.stringify({ seen, angle: angle % 360 }));
+      render('swap');
+      return;
+    }
+    const pick = e.target.closest('#pick');
+    if (!pick) return;
+    if (!confirming) {
+      confirming = true;
+      pick.classList.add('confirm');
+      pick.textContent = '¿Seguro? Pulsa otra vez para confirmar';
+      return;
+    }
+    choose();
+  });
+
+  function restore(){
+    const progress = readJSON(SEEN_KEY);
+    if (progress && Array.isArray(progress.seen)) {
+      seen = progress.seen.filter(i => PRIZES[i]);
+    }
+    if (chosen || seen.length || storage.get(WATCHED_KEY)) unlock(true);
+
+    if (chosen) {
+      current = chosen.index;
+      setAngle(chosen.angle, 0);
+    } else if (seen.length) {
+      current = seen[seen.length - 1];
+      setAngle(progress.angle || 0, 0);
+    }
+    updateHub();
+    render();
+  }
+
+  let shownAt = 0;
+  let endTimer = null;
+  function videoEnded(){
+    if (unlocked || endTimer) return;
+    const remaining = MIN_WAIT - (Date.now() - shownAt);
+    endTimer = setTimeout(() => unlock(false), Math.max(0, remaining));
+  }
+
+  let player = null;
+  let backupTimer = null;
+  function backupUnlock(){
+    if (!backupTimer) backupTimer = setTimeout(() => unlock(false), 120000);
+  }
+
+  function loadVideo(){
+    const params = new URLSearchParams({ rel: 0, playsinline: 1, enablejsapi: 1 });
+    if (location.protocol.startsWith('http')) params.set('origin', location.origin);
+
+    const frame = document.createElement('iframe');
+    frame.src = `https://www.youtube.com/embed/${VIDEO_ID}?${params}`;
+    frame.title = "¡Feliz cumpleaños!";
+    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    video.appendChild(frame);
+
+    window.onYouTubeIframeAPIReady = () => {
+      player = new YT.Player(frame, {
+        events: {
+          onStateChange: e => { if (e.data === YT.PlayerState.ENDED) videoEnded(); },
+          onError: backupUnlock
+        }
+      });
+    };
+    const api = document.createElement('script');
+    api.src = "https://www.youtube.com/iframe_api";
+    api.onerror = backupUnlock;
+    document.head.appendChild(api);
+    setTimeout(() => { if (!player) backupUnlock(); }, 15000);
+  }
+
+  function confetti(){
+    const colors = ["#b5523b","#e7c7a5","#f2a65a","#7a9e7e","#f6d6c8","#3a2a22"];
+    const box = document.createElement('div');
+    box.className = 'confetti';
+    for (let i = 0; i < 90; i++){
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.background = colors[i % colors.length];
+      p.style.animationDuration = (2.5 + Math.random() * 2.5) + 's';
+      p.style.animationDelay = Math.random() * 0.8 + 's';
+      p.style.transform = `rotate(${Math.random() * 360}deg)`;
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 6500);
+  }
+
+  buildWheel();
+  restore();
+  hub.addEventListener('click', spin);
+
+  env.addEventListener('click', () => {
+    if (env.classList.contains('open')) return;
+    env.classList.add('open');
+    setTimeout(() => stage.classList.add('leaving'), 2300);
+    setTimeout(() => {
+      stage.style.display = 'none';
+      loadVideo();
+      shownAt = Date.now();
+      reveal.style.display = 'block';
+      requestAnimationFrame(() => requestAnimationFrame(() => reveal.classList.add('show')));
+      confetti();
+    }, 3000);
+  });
+</script>
+</body>
+</html>
